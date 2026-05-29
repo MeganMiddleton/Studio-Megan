@@ -1,0 +1,895 @@
+<!DOCTYPE html>  <!-- Tells the browser: "this is modern HTML5, not old HTML." Always required on line 1. -->
+<html lang="en"> <!-- The root element. Every other element lives inside this. lang="en" helps screen readers + search engines. -->
+<head>           <!-- The <head> is metadata — nothing in here is visible on the page. -->
+
+  <meta charset="UTF-8">                          <!-- Character encoding. Without this, special characters (é, ñ, ✦) can break. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Makes the site responsive on phones. Without this, mobile browsers zoom out and show a tiny desktop view. -->
+  <title>Studio Megan</title>                     <!-- Text shown in the browser tab. Also used by Google as the page headline in search results. -->
+
+  <!-- Google Fonts — loads two typefaces from the web before the page renders.
+       Playfair Display = serif display font for headings (elegant, editorial)
+       DM Sans = clean sans-serif for body text (readable, modern)
+       font-weight values: 300=light, 400=regular, 500=medium, 700=bold
+       The "ital" before wght means we also want the italic variant of Playfair. -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       RESET & ROOT
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    /* The * selector means "apply to EVERY element on the page."
+       Browsers add default margin/padding to elements (e.g. <h1> gets a top margin by default).
+       This "reset" zeroes all of that so you start from a clean slate — like zeroing a struct.
+       box-sizing: border-box → padding and border are INCLUDED in the element's width/height.
+       Without it, a 200px wide div + 20px padding = 240px total. With it, it stays 200px. */
+
+    :root {
+      /* CSS custom properties — equivalent to #define constants in C++.
+         Declared on :root (the <html> element) so they're globally available.
+         Usage anywhere in CSS: var(--ink)
+         Changing one value here updates it everywhere on the site. */
+      --ink:     #1a1108; /* Near-black with warm undertone — used for text, borders */
+      --cream:   #fdf8f0; /* Off-white warm background */
+      --warm:    #f5efe3; /* Slightly darker warm surface, used for gallery cards */
+      --accent1: #d4522a; /* Burnt orange/terracotta — primary CTA color */
+      --accent2: #e8a030; /* Amber/gold — secondary accent, newsletter */
+      --accent3: #3a6b4f; /* Forest green */
+      --accent4: #7b3f8c; /* Purple */
+      --muted:   #8a7d6e; /* Warm gray — used for secondary text */
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif; /* Default font for all text unless overridden */
+      background: var(--cream);           /* Page background color */
+      color: var(--ink);                  /* Default text color — inherited by all children */
+      overflow-x: hidden;                 /* Prevents horizontal scrollbar if anything accidentally overflows */
+    }
+
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       NAVIGATION
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    nav {
+      display: flex;                   /* Flexbox: lays children out in a row (the default direction) */
+      justify-content: space-between;  /* Pushes first child left, last child right, space between */
+      align-items: center;             /* Vertically centers all children in the row */
+      padding: 1.2rem 3rem;            /* Shorthand: top/bottom 1.2rem, left/right 3rem. rem = relative to root font size (usually 16px) */
+      border-bottom: 1.5px solid var(--ink); /* Single line below the nav */
+      background: var(--cream);        /* Nav background matches page so it blends */
+      position: sticky;                /* Sticks to the top as you scroll — unlike fixed, it doesn't overlap content on load */
+      top: 0;                          /* "Stick to the top edge of the viewport" */
+      z-index: 100;                    /* Layering order. Higher = in front. Popup is 1000, so nav sits behind it. Think of it like z-depth in 3D. */
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif; /* Override body font for just this element */
+      font-size: 1.3rem;
+      letter-spacing: 0.02em; /* em = relative to the element's own font size. Slight tracking = more refined feel */
+    }
+
+    .nav-links {
+      display: flex;      /* Makes the <ul> lay its <li> children out in a row */
+      gap: 2rem;          /* Space between flex children — cleaner than margin */
+      list-style: none;   /* Removes the default bullet points from <ul> */
+    }
+
+    .nav-links a {
+      text-decoration: none;       /* Removes the default underline on links */
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;   /* CSS transforms the text to caps — no need to type in ALL CAPS in HTML */
+      transition: color 0.2s;      /* Animates the color change on hover over 0.2 seconds. Like an easing function. */
+    }
+
+    .nav-links a:hover { color: var(--accent1); } /* :hover is a pseudo-class — applies only when mouse is over the element */
+
+    .nav-shop {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 0.5rem 1.4rem;
+      border-radius: 2px;           /* Slightly rounded corners. 50% would make it a pill. */
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: background 0.2s, color 0.2s; /* Animate TWO properties on hover: background AND color */
+    }
+
+    .nav-shop:hover { background: var(--accent1); } /* Inverts to orange on hover */
+
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       HERO SECTION
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    .hero {
+      display: grid;                      /* CSS Grid: 2D layout system. Flexbox is 1D (row OR column). Grid is both. */
+      grid-template-columns: 1fr 1fr;     /* Two equal columns. "fr" = fraction of available space. 1fr 1fr = 50% each. */
+      min-height: 88vh;                   /* vh = viewport height. 88vh = 88% of the browser window height. */
+    }
+
+    .hero-text {
+      padding: 5rem 3rem 4rem;            /* top right/left bottom — 3-value shorthand */
+      display: flex;
+      flex-direction: column;             /* Stack children vertically instead of the default row */
+      justify-content: center;            /* In column direction, this centers vertically */
+      border-right: 1.5px solid var(--ink); /* Dividing line between text half and art half */
+    }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em; /* Wide tracking = editorial "label" feel */
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.5rem; /* Space below this element before the heading */
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 5vw, 4.5rem); /* clamp(min, preferred, max) — font scales with viewport but stays within bounds.
+                                                 On a small screen: 2.8rem. On a large screen: up to 4.5rem. In between: 5% of viewport width. */
+      line-height: 1.05; /* Tight leading for large display text. 1.0 = no extra space between lines. */
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title em {
+      color: var(--accent1); /* <em> is normally italic. We keep the italic AND add color. */
+      font-style: italic;    /* Explicitly keep it italic even though we're overriding color */
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      line-height: 1.7;      /* Generous line height for body text — easier to read */
+      color: var(--muted);
+      max-width: 380px;      /* Constrains line length for readability. Long lines are harder to read. */
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;       /* If buttons don't fit in one row (mobile), they wrap to next line */
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: var(--accent1);
+      color: #fff;
+      padding: 0.8rem 2rem;
+      border-radius: 2px;
+      text-decoration: none; /* <a> tags have underlines by default — remove it */
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: #b8431f; } /* Darker shade of accent1 on hover */
+
+    .btn-ghost {
+      color: var(--ink);
+      padding: 0.8rem 2rem;
+      border-radius: 2px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1.5px solid var(--ink); /* "Ghost" button = outline only, no fill background */
+      transition: all 0.2s;           /* "all" transitions every animatable property — use sparingly */
+    }
+    .btn-ghost:hover { background: var(--ink); color: var(--cream); } /* Fills in on hover — inverted */
+
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       HERO ART GRID (placeholder colored blocks)
+       Replace these with <img> tags when you have real artwork
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    .hero-art {
+      display: grid;
+      grid-template-columns: 1fr 1fr; /* 2 columns */
+      grid-template-rows: 1fr 1fr;    /* 2 rows — creates a 2×2 grid */
+      gap: 0;                         /* No gaps = seamless color blocks */
+    }
+
+    .art-block {
+      aspect-ratio: 1;                 /* Forces width = height (a perfect square) regardless of container size */
+      display: flex;
+      align-items: center;
+      justify-content: center;         /* Centers the label text inside */
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.7); /* rgba = red, green, blue, alpha(opacity). 0.7 = 70% opaque white */
+      position: relative;              /* Required so the ::before pseudo-element can be positioned inside it */
+      overflow: hidden;                /* Clips the ::before texture to the block's boundaries */
+      cursor: pointer;                 /* Changes mouse cursor to a hand on hover — signals interactivity */
+      transition: filter 0.3s;
+    }
+
+    .art-block:hover { filter: brightness(1.1); } /* filter is like a CSS image filter. brightness(1.1) = 10% brighter on hover */
+
+    /* :nth-child() selects elements by their position in their parent.
+       This is like array indexing — sets a different background color per block. */
+    .art-block:nth-child(1) { background: var(--accent1); } /* 1st block = terracotta */
+    .art-block:nth-child(2) { background: var(--accent3); } /* 2nd block = forest green */
+    .art-block:nth-child(3) { background: var(--accent4); } /* 3rd block = purple */
+    .art-block:nth-child(4) { background: var(--accent2); } /* 4th block = amber */
+
+    .art-block::before {
+      /* ::before is a "pseudo-element" — CSS generates a fake element INSIDE .art-block.
+         It doesn't exist in HTML, only in the rendered output.
+         Think of it as an automatically inserted child div.
+         We use it to add a diagonal stripe texture on top of the color without touching the HTML. */
+      content: '';             /* Required for pseudo-elements — even if empty */
+      position: absolute;      /* Positions relative to the nearest parent with position: relative (the .art-block) */
+      inset: 0;                /* Shorthand for top:0; right:0; bottom:0; left:0 — fills the parent */
+      background: repeating-linear-gradient(
+        45deg,
+        transparent, transparent 20px,
+        rgba(255,255,255,0.04) 20px, rgba(255,255,255,0.04) 21px
+        /* Creates very subtle diagonal lines — a 1px stripe every 20px at 4% white opacity */
+      );
+    }
+
+    .art-label {
+      position: relative; /* Puts the label ABOVE the ::before pseudo-element in the stacking order */
+      z-index: 1;         /* z-index only works on positioned elements. This ensures text shows over the texture. */
+      text-align: center;
+      padding: 1rem;
+    }
+
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       GALLERY SECTION
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    .section { padding: 5rem 3rem; } /* Reusable class — apply to any section for consistent spacing */
+
+    .section-header {
+      display: flex;
+      justify-content: space-between; /* Title on left, "Shop All" link on right */
+      align-items: baseline;          /* Aligns text by their text baseline (bottom of letters) — cleaner than center for mixed sizes */
+      margin-bottom: 3rem;
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 1rem;
+    }
+
+    .section-title { font-family: 'Playfair Display', serif; font-size: 2rem; }
+
+    .section-link {
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent1);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr; /* 3 columns: first is twice as wide as the others */
+      grid-template-rows: auto auto;       /* 2 rows, height determined by content */
+      gap: 12px;                           /* Gap between all grid cells */
+    }
+
+    .gallery-item {
+      background: var(--warm);
+      border-radius: 2px;
+      overflow: hidden;        /* Clips child images/swatches to the card's rounded corners */
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s;
+    }
+    .gallery-item:hover { transform: scale(1.01); } /* Subtle scale-up on hover — signals the item is clickable */
+
+    .gallery-item:nth-child(1) { grid-row: 1 / 3; }
+    /* Makes the first card span both rows (rows 1 to 3 = rows 1 and 2).
+       This is the "featured" large item on the left.
+       CSS Grid line syntax: 1 / 3 means "start at grid line 1, end at grid line 3" */
+
+    .gallery-swatch {
+      width: 100%;
+      padding-bottom: 100%; /* The "aspect ratio hack" — padding-bottom as % is relative to WIDTH, not height.
+                                So padding-bottom: 100% = element is as tall as it is wide (square).
+                                The modern way is aspect-ratio: 1, but this works in older browsers too. */
+      position: relative;    /* Required for absolute positioning of .swatch-inner */
+    }
+
+    .gallery-item:nth-child(1) .gallery-swatch { padding-bottom: 120%; } /* Featured item is taller than square */
+
+    .swatch-inner {
+      position: absolute; /* Fills the .gallery-swatch container */
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* When you swap in real images, replace this div with: <img src="your-art.jpg" style="width:100%;height:100%;object-fit:cover"> */
+    }
+
+    .gallery-info  { padding: 0.75rem 1rem 1rem; }   /* Text area below the image */
+    .gallery-name  { font-size: 0.9rem; font-weight: 500; margin-bottom: 0.2rem; }
+    .gallery-price { font-size: 0.8rem; color: var(--muted); }
+
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       COLOR ACCENT BAR (decorative stripe)
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    .color-bar {
+      display: flex;
+      gap: 0;
+      border: 1.5px solid var(--ink);
+      margin-bottom: 4rem;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+    .color-seg { flex: 1; height: 8px; } /* Each segment takes equal width (flex: 1 = equal fraction) */
+
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       NEWSLETTER SECTION
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    .newsletter-section {
+      background: var(--ink);  /* Dark background — inverted section for visual contrast */
+      color: var(--cream);     /* Text color overrides for this section and all its children */
+      padding: 5rem 3rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr; /* Text on left, form on right */
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .nl-title { font-family: 'Playfair Display', serif; font-size: 2.5rem; line-height: 1.1; margin-bottom: 1rem; }
+    .nl-title em { color: var(--accent2); font-style: italic; }
+    .nl-desc { font-size: 0.95rem; line-height: 1.7; color: rgba(253, 248, 240, 0.6); } /* 60% opacity cream = softened text */
+
+    .nl-form { display: flex; flex-direction: column; gap: 1rem; } /* Stack form fields vertically */
+
+    .nl-input {
+      background: rgba(255, 255, 255, 0.08); /* Barely-visible white tint — subtle input background on dark bg */
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--cream);
+      padding: 1rem 1.2rem;
+      border-radius: 2px;
+      font-size: 0.95rem;
+      font-family: 'DM Sans', sans-serif; /* <input> doesn't inherit font from body — must set explicitly */
+      transition: border-color 0.2s;
+    }
+    .nl-input::placeholder { color: rgba(253, 248, 240, 0.35); } /* Styles the placeholder text color. Note double colon — it's a pseudo-element */
+    .nl-input:focus {
+      outline: none;               /* Removes the default blue browser focus ring */
+      border-color: var(--accent2); /* Replaces it with our own styled border */
+    }
+
+    .nl-btn {
+      background: var(--accent2);
+      color: var(--ink);
+      border: none;               /* <button> has a default border — remove it */
+      padding: 1rem 2rem;
+      border-radius: 2px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;            /* Buttons get pointer cursor — sometimes needs to be set explicitly */
+      transition: background 0.2s;
+      font-family: 'DM Sans', sans-serif; /* Same as input — buttons don't inherit font either */
+    }
+    .nl-btn:hover { background: #d4901a; }
+    .nl-fine { font-size: 0.75rem; color: rgba(253, 248, 240, 0.35); margin-top: 0.25rem; }
+
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       NEWSLETTER POPUP
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    .popup-overlay {
+      position: fixed;         /* Fixed positioning = relative to the VIEWPORT, not the page.
+                                  Stays in place even when scrolling. Used for modals, headers, toasts. */
+      inset: 0;                /* Covers the entire viewport */
+      background: rgba(26, 17, 8, 0.75); /* Dark semi-transparent backdrop */
+      z-index: 1000;           /* In front of everything else on the page */
+      display: flex;
+      align-items: center;
+      justify-content: center; /* Centers the popup card both horizontally and vertically */
+      opacity: 0;              /* Hidden by default — JS adds the "active" class to show it */
+      pointer-events: none;    /* When invisible, clicks pass through to the page beneath */
+      transition: opacity 0.35s; /* Fade-in animation when active class is added */
+    }
+
+    .popup-overlay.active {
+      opacity: 1;           /* Fully visible when .active class is present */
+      pointer-events: all;  /* Now captures clicks again */
+    }
+
+    .popup {
+      background: var(--cream);
+      width: min(520px, 90vw); /* min() picks the smaller of two values.
+                                   On large screens: 520px. On small screens: 90% of viewport width. */
+      display: grid;
+      grid-template-columns: 1fr 1fr; /* Art panel on left, form content on right */
+      border-radius: 2px;
+      overflow: hidden;
+      transform: translateY(20px); /* Starts 20px lower than final position */
+      transition: transform 0.35s; /* Slides up when .active is added — combined with opacity fade = smooth entrance */
+      border: 1.5px solid var(--ink);
+    }
+
+    .popup-overlay.active .popup { transform: translateY(0); } /* Slides to final position */
+
+    .popup-art {
+      background: var(--accent4); /* Purple panel — decorative art side of popup */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 2.5rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .popup-art::before {
+      /* Same diagonal texture as .art-block — consistent decorative language */
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(135deg, transparent, transparent 15px, rgba(255,255,255,0.05) 15px, rgba(255,255,255,0.05) 16px);
+    }
+
+    /* Abstract geometric shapes in the popup art panel */
+    .popup-art-circle {
+      width: 80px; height: 80px; border-radius: 50%; /* border-radius: 50% on equal width/height = perfect circle */
+      background: var(--accent2); z-index: 1;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+    }
+    .popup-art-rect {
+      width: 60px; height: 40px;
+      background: var(--accent1); z-index: 1;
+      margin-top: -20px;   /* Negative margin overlaps the circle above — intentional layered composition */
+      margin-left: 30px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .popup-content { padding: 2.5rem 2rem; display: flex; flex-direction: column; gap: 1rem; }
+    .popup-close {
+      align-self: flex-end; /* In a flex column, this pushes the button to the right */
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 1.2rem;
+      padding: 0;
+      line-height: 1;
+    }
+    .popup-tag { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent1); font-weight: 500; }
+    .popup-h { font-family: 'Playfair Display', serif; font-size: 1.5rem; line-height: 1.15; }
+    .popup-p { font-size: 0.85rem; line-height: 1.6; color: var(--muted); }
+    .popup-input {
+      border: 1.5px solid var(--ink);
+      padding: 0.75rem 1rem;
+      border-radius: 2px;
+      font-size: 0.9rem;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      transition: border-color 0.2s;
+    }
+    .popup-input:focus { outline: none; border-color: var(--accent1); }
+    .popup-submit {
+      background: var(--ink); color: var(--cream);
+      border: none; padding: 0.8rem; border-radius: 2px;
+      font-size: 0.8rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+      cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.2s;
+    }
+    .popup-submit:hover { background: var(--accent1); }
+    .popup-skip {
+      font-size: 0.75rem; color: var(--muted); text-align: center;
+      cursor: pointer; background: none; border: none; font-family: 'DM Sans', sans-serif;
+    }
+    .popup-skip:hover { color: var(--ink); }
+
+    .popup-success { display: none; text-align: center; padding: 1rem 0; } /* Hidden until form submitted */
+    .popup-success.show { display: block; }  /* JS adds "show" class after submission */
+
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       FOOTER
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    footer {
+      border-top: 1.5px solid var(--ink);
+      padding: 2rem 3rem;
+      display: flex;
+      justify-content: space-between; /* Three items: copyright · domain · shop link */
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       RESPONSIVE — MOBILE STYLES
+       Media queries: "apply these rules ONLY when the screen matches this condition"
+       Think of it as an if-statement for CSS: if (screen width <= 768px) { apply these overrides }
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }       /* Hide nav links on mobile — you'd add a hamburger menu here */
+
+      .hero { grid-template-columns: 1fr; } /* Switch from 2-column to 1-column (stacked) */
+      .hero-text {
+        padding: 3rem 1.5rem 2rem;
+        border-right: none;               /* Remove vertical divider — not needed when stacked */
+        border-bottom: 1.5px solid var(--ink); /* Add horizontal divider instead */
+      }
+
+      .section { padding: 3rem 1.5rem; } /* Less padding on small screens */
+
+      .gallery-grid { grid-template-columns: 1fr 1fr; } /* 3 columns → 2 columns on mobile */
+      .gallery-item:nth-child(1) {
+        grid-row: auto;                  /* Remove the spanning — let it behave normally */
+        grid-column: 1 / -1;            /* Span all columns. -1 = "last grid line" — a handy shortcut */
+      }
+
+      .newsletter-section {
+        grid-template-columns: 1fr;     /* Stack text above form */
+        padding: 3rem 1.5rem;
+        gap: 2rem;
+      }
+
+      .popup { grid-template-columns: 1fr; } /* Stack popup panels vertically */
+      .popup-art { display: none; }          /* Hide decorative art panel — too cramped on mobile */
+
+      footer { flex-direction: column; gap: 0.75rem; text-align: center; }
+    }
+
+  </style>
+</head>
+
+<body> <!-- Everything visible on the page lives inside <body> -->
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       NAVIGATION
+       <nav> is a semantic element — tells browsers and screen readers "this is navigation."
+       Semantic elements (nav, header, main, footer, section, article) replace generic <div>s
+       and help with accessibility and SEO. Think of them as typed wrappers.
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <nav>
+    <span class="nav-logo">Studio Megan</span> <!-- <span> is a generic inline container, like a styled text node -->
+
+    <ul class="nav-links"> <!-- <ul> = unordered list. Children must be <li> (list items). -->
+      <li><a href="#">Work</a></li>      <!-- href="#" is a placeholder link that goes nowhere. Replace with real page paths. -->
+      <li><a href="#">About</a></li>
+      <li><a href="#">Process</a></li>
+    </ul>
+
+    <!-- UPDATE: Replace with your actual shop URL -->
+    <a href="https://studio-megan.shop" class="nav-shop">Shop →</a> <!-- <a> = anchor tag = a link. href is the destination URL. -->
+  </nav>
+
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       HERO SECTION
+       <section> is a semantic container for a thematic group of content.
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <section class="hero">
+
+    <div class="hero-text"> <!-- <div> is a generic block container — use when no semantic element fits -->
+      <p class="hero-eyebrow">Artist · Printmaker · Mixed Media</p> <!-- <p> = paragraph -->
+      <h1 class="hero-title">Art that <em>lives</em> in bold color</h1>
+      <!-- <h1> = heading level 1. Only ONE h1 per page — it's the main page title for SEO.
+           <em> = emphasis, renders italic by default. We've styled it to also be colored. -->
+      <p class="hero-desc">Original works and limited prints exploring texture, pigment, and the space between intention and accident.</p>
+      <div class="hero-actions">
+        <a href="#" class="btn-primary">View Gallery</a>
+        <!-- UPDATE: Replace with your actual shop URL -->
+        <a href="https://studio-megan.shop" class="btn-ghost">Shop Prints</a>
+      </div>
+    </div>
+
+    <!-- UPDATE: Replace these colored divs with your actual artwork images.
+         Example: <img src="images/vermillion-study.jpg" alt="Vermillion Study No.7" style="width:100%;height:100%;object-fit:cover">
+         object-fit: cover = image fills its container without distortion (like CSS background-size: cover) -->
+    <div class="hero-art">
+      <div class="art-block"><div class="art-label">No. 01<br>Vermillion Study</div></div>
+      <!-- <br> = line break — the only acceptable single-line tag. Use sparingly. -->
+      <div class="art-block"><div class="art-label">No. 02<br>Forest Layer</div></div>
+      <div class="art-block"><div class="art-label">No. 03<br>Dusk Series</div></div>
+      <div class="art-block"><div class="art-label">No. 04<br>Ochre Field</div></div>
+    </div>
+
+  </section>
+
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       GALLERY / PRINTS SECTION
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <section class="section">
+
+    <!-- Decorative color strip — purely visual, no semantic meaning -->
+    <div class="color-bar">
+      <div class="color-seg" style="background:#d4522a"></div>
+      <!-- style="" = inline styles. Applied directly to a single element.
+           Use for one-off values (like unique colors per segment) not worth making a class for. -->
+      <div class="color-seg" style="background:#e8a030"></div>
+      <div class="color-seg" style="background:#3a6b4f"></div>
+      <div class="color-seg" style="background:#7b3f8c"></div>
+      <div class="color-seg" style="background:#2e5c8a"></div>
+      <div class="color-seg" style="background:#c2394e"></div>
+    </div>
+
+    <div class="section-header">
+      <h2 class="section-title">Available Prints</h2>
+      <!-- <h2> = heading level 2. Page hierarchy: h1 > h2 > h3. Important for SEO and accessibility. -->
+      <!-- UPDATE: Replace with your actual shop URL -->
+      <a href="https://studio-megan.shop" class="section-link">Shop All →</a>
+    </div>
+
+    <!-- UPDATE: Replace .swatch-inner background colors with real <img> tags.
+         Also update the title and price text for each piece. -->
+    <div class="gallery-grid">
+
+      <div class="gallery-item"> <!-- First item spans 2 rows (set in CSS via :nth-child) -->
+        <div class="gallery-swatch">
+          <div class="swatch-inner" style="background:#d4522a;"></div>
+          <!-- REPLACE WITH: <img src="images/vermillion-7.jpg" alt="Vermillion Study No. 7" style="width:100%;height:100%;object-fit:cover"> -->
+        </div>
+        <div class="gallery-info">
+          <div class="gallery-name">Vermillion Study No. 7</div>
+          <div class="gallery-price">Giclée print · from $85</div>
+        </div>
+      </div>
+
+      <div class="gallery-item">
+        <div class="gallery-swatch"><div class="swatch-inner" style="background:#3a6b4f;"></div></div>
+        <div class="gallery-info"><div class="gallery-name">Forest Layers</div><div class="gallery-price">Mixed media · from $120</div></div>
+      </div>
+
+      <div class="gallery-item">
+        <div class="gallery-swatch"><div class="swatch-inner" style="background:#e8a030;"></div></div>
+        <div class="gallery-info"><div class="gallery-name">Ochre & Light</div><div class="gallery-price">Giclée print · from $65</div></div>
+      </div>
+
+      <div class="gallery-item">
+        <div class="gallery-swatch"><div class="swatch-inner" style="background:#7b3f8c;"></div></div>
+        <div class="gallery-info"><div class="gallery-name">Dusk Series II</div><div class="gallery-price">Original · $480</div></div>
+      </div>
+
+      <div class="gallery-item">
+        <div class="gallery-swatch"><div class="swatch-inner" style="background:#2e5c8a;"></div></div>
+        <div class="gallery-info"><div class="gallery-name">Coastal Memory</div><div class="gallery-price">Giclée print · from $75</div></div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       NEWSLETTER SIGNUP (inline section)
+       UPDATE: Connect the submit button to Brevo/Mailchimp API
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <section class="newsletter-section">
+    <div>
+      <h2 class="nl-title">Stay inside the <em>studio</em></h2>
+      <p class="nl-desc">New works, limited drops, and behind-the-scenes process. No spam — just color and paint.</p>
+    </div>
+    <div class="nl-form">
+      <input class="nl-input" type="text"  id="nlName"  placeholder="Your name">
+      <!-- <input> is a self-closing tag (no </input>).
+           type="text" = single-line text field
+           type="email" = same but browser validates email format on submit
+           id="nlName" = unique identifier — used by JS to find this element via document.getElementById()
+           placeholder = hint text shown when the field is empty -->
+      <input class="nl-input" type="email" id="nlEmail" placeholder="Your email address">
+      <button class="nl-btn" onclick="handleInlineSignup()">Subscribe to the newsletter</button>
+      <!-- onclick="functionName()" = inline event handler. When clicked, calls that JS function.
+           The modern way is addEventListener() in JS, but onclick is fine for small projects. -->
+      <p class="nl-fine">Unsubscribe any time. Your info stays private.</p>
+    </div>
+  </section>
+
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       FOOTER
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <footer>
+    <span>© 2026 Studio Megan</span>
+    <span>studio-megan.com</span>
+    <!-- UPDATE: Replace with your actual shop URL -->
+    <a href="https://studio-megan.shop" style="color:var(--accent1);text-decoration:none">→ Visit the Shop</a>
+  </footer>
+
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       NEWSLETTER POPUP
+       This lives OUTSIDE the normal page flow at the bottom of <body>.
+       position: fixed in CSS takes it out of normal flow and pins it to the viewport.
+       It's hidden by default (opacity: 0) — JavaScript shows it after a delay.
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <div class="popup-overlay" id="popup">  <!-- id="popup" lets JS find this element -->
+    <div class="popup">
+
+      <div class="popup-art"> <!-- Left panel: decorative abstract shapes -->
+        <div class="popup-art-circle"></div>
+        <div class="popup-art-rect"></div>
+      </div>
+
+      <div class="popup-content"> <!-- Right panel: the actual form -->
+        <button class="popup-close" id="closeBtn" aria-label="Close popup">✕</button>
+        <!-- aria-label provides a text description for screen readers.
+             The ✕ character is just a unicode symbol, not meaningful to assistive tech on its own. -->
+        <span class="popup-tag">Studio Megan</span>
+        <h3 class="popup-h">Get first look at new work</h3>
+        <p class="popup-p">New prints, limited originals, and studio process — straight to your inbox.</p>
+        <input class="popup-input" type="email" id="popupEmail" placeholder="your@email.com">
+        <button class="popup-submit" id="popupSubmit">Join the list</button>
+
+        <!-- Success message: hidden until user submits. JS adds "show" class to reveal it. -->
+        <div class="popup-success" id="popupSuccess">
+          <p style="font-family:'Playfair Display',serif;font-size:1.1rem">You're in ✦</p>
+          <p style="font-size:0.8rem;color:var(--muted);margin-top:0.5rem">Watch your inbox for something colorful.</p>
+        </div>
+
+        <button class="popup-skip" id="skipBtn">Not right now</button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       JAVASCRIPT
+       <script> goes at the bottom of <body> so the HTML above it is already loaded
+       before JS tries to find elements by ID. If you put it in <head>, getElementById()
+       would return null because the elements don't exist yet when the script runs.
+       (You can also use <script defer> in <head> to achieve the same effect.)
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <script>
+
+    // ── GRAB DOM ELEMENTS ──
+    // document.getElementById() searches the HTML tree for an element with that id.
+    // Like a pointer to the element — we can read and modify it.
+    // "const" = declare a variable that won't be reassigned. Prefer const over let when possible.
+    const overlay   = document.getElementById('popup');
+    const closeBtn  = document.getElementById('closeBtn');
+    const skipBtn   = document.getElementById('skipBtn');
+    const submitBtn = document.getElementById('popupSubmit');
+    const successEl = document.getElementById('popupSuccess');
+
+
+    // ── CLOSE POPUP FUNCTION ──
+    // A reusable function — called by multiple event listeners below.
+    // Functions in JS are declared with "function name() {}" or as arrow functions "const name = () => {}"
+    function closePopup() {
+      overlay.classList.remove('active');
+      // .classList is an object on every DOM element listing its CSS classes.
+      // .remove('active') removes that class → CSS transition fades it out.
+      // .add('active') would add it. .toggle('active') would flip it.
+
+      document.cookie = 'sm_popup=1;max-age=604800;path=/';
+      // Sets a browser cookie. max-age=604800 = 7 days in seconds (7 * 24 * 60 * 60).
+      // Cookies persist between sessions — this prevents the popup showing again for a week.
+      // path=/ means the cookie applies to the whole site, not just the current page.
+    }
+
+
+    // ── CHECK IF POPUP WAS ALREADY DISMISSED ──
+    function getCookie(name) {
+      // document.cookie returns ALL cookies as a single string: "key1=val1; key2=val2"
+      // .split(';') splits it into an array of individual cookies
+      // .some() is like a for-loop that returns true if ANY element matches the condition
+      // Arrow function syntax: (c) => expression. Equivalent to function(c) { return expression; }
+      return document.cookie.split(';').some(c => c.trim().startsWith(name + '='));
+      // .trim() removes whitespace. .startsWith() checks the beginning of the string.
+    }
+
+
+    // ── SHOW POPUP AFTER DELAY ──
+    if (!getCookie('sm_popup')) {          // Only show if user hasn't dismissed it before
+      setTimeout(
+        () => overlay.classList.add('active'), // Arrow function passed as callback — runs after the delay
+        3500                                   // Delay in milliseconds (3.5 seconds)
+      );
+      // setTimeout(callback, delay) is async — it schedules code to run later WITHOUT blocking.
+      // This is very different from Python's time.sleep() which blocks the entire thread.
+      // JS runs setTimeout, immediately moves on, and calls the callback when the timer fires.
+    }
+
+
+    // ── EVENT LISTENERS ──
+    // .onclick = assign a function to run when the element is clicked.
+    // Alternative modern syntax: closeBtn.addEventListener('click', closePopup)
+    closeBtn.onclick = closePopup;
+    skipBtn.onclick  = closePopup;
+
+    overlay.onclick = e => {
+      // "e" is the Event object — passed automatically by the browser, contains click details.
+      // e.target = the specific element that was clicked.
+      // This check closes the popup only if the click was directly on the dark overlay,
+      // NOT on the popup card itself (which is a child of overlay).
+      if (e.target === overlay) closePopup();
+    };
+
+
+    // ── POPUP FORM SUBMISSION ──
+    submitBtn.onclick = function () {
+
+      const email = document.getElementById('popupEmail').value; // .value reads the current text in an input field
+
+      // Basic validation — check for "@" character
+      if (!email.includes('@')) {
+        document.getElementById('popupEmail').style.borderColor = '#d4522a'; // Highlight the field red
+        return; // Early return — like break but for functions. Stops execution here.
+      }
+
+      // ── TODO: SEND EMAIL TO BREVO API ──
+      // Uncomment this block and add your Brevo API key + list ID to go live.
+      // fetch() is the modern way to make HTTP requests in JS — like Python's requests library.
+      // It returns a Promise (async) — we use async/await to handle it.
+      //
+      // async function subscribeEmail(email) {
+      //   const response = await fetch('https://api.brevo.com/v3/contacts', {
+      //     method: 'POST',                                         // HTTP POST request
+      //     headers: {
+      //       'api-key': 'YOUR_BREVO_API_KEY',                     // Replace with your key from brevo.com
+      //       'Content-Type': 'application/json'                   // Tell the server we're sending JSON
+      //     },
+      //     body: JSON.stringify({                                  // JSON.stringify() converts JS object → JSON string
+      //       email: email,
+      //       listIds: [YOUR_LIST_ID]                              // Replace with your Brevo list ID (a number)
+      //     })
+      //   });
+      //   const data = await response.json();                      // Parse the JSON response
+      //   console.log('Brevo response:', data);                    // console.log() = print() for the browser
+      // }
+      // subscribeEmail(email);
+
+      // ── SHOW SUCCESS STATE ──
+      submitBtn.style.display = 'none';                           // Hide the button
+      document.getElementById('popupEmail').style.display = 'none'; // Hide the input
+      successEl.classList.add('show');                            // Show the success message (CSS: display: block)
+      setTimeout(closePopup, 2500);                               // Auto-close after 2.5 seconds
+    };
+
+
+    // ── INLINE NEWSLETTER FORM ──
+    function handleInlineSignup() {
+      const email = document.getElementById('nlEmail').value;
+      const name  = document.getElementById('nlName').value;
+
+      if (!email.includes('@')) {
+        document.getElementById('nlEmail').style.borderColor = '#e8a030'; // Amber highlight for this form's context
+        return;
+      }
+
+      // ── TODO: SEND TO BREVO API ──
+      // Same fetch() call as above but include the name in "attributes":
+      //
+      // fetch('https://api.brevo.com/v3/contacts', {
+      //   method: 'POST',
+      //   headers: { 'api-key': 'YOUR_BREVO_API_KEY', 'Content-Type': 'application/json' },
+      //   body: JSON.stringify({
+      //     email: email,
+      //     attributes: { FIRSTNAME: name },   // Brevo stores extra fields under "attributes"
+      //     listIds: [YOUR_LIST_ID]
+      //   })
+      // });
+
+      // Temporary feedback until API is wired up
+      // Template literal syntax: backtick string with ${variable} interpolation — like Python f-strings
+      alert(`Thanks ${name || 'friend'}! You're on the list.`);
+      // "name || 'friend'" = if name is empty/falsy, use 'friend' as fallback. The || operator works like Python's "or".
+    }
+
+  </script>
+
+</body>
+</html>
